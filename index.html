@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>나의 실시간 ETF 대시보드</title>
+  <title>나의 실시간 ETF 종합 대시보드</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -11,11 +11,17 @@
       background-color: #131722;
       color: #d1d4dc;
       margin: 0;
-      padding: 20px;
+      padding: 16px 20px 40px 20px;
     }
     .container {
-      max-width: 1140px;
+      max-width: 1200px;
       margin: 0 auto;
+    }
+    .macro-bar {
+      margin-bottom: 16px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid #2a2e39;
     }
     header {
       display: flex;
@@ -32,30 +38,53 @@
       margin: 0;
       color: #ffffff;
     }
+    .controls-group {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .fx-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background-color: #1e222d;
+      border: 1px solid #363a45;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+    .fx-box input {
+      width: 85px;
+      padding: 4px 8px;
+      font-weight: 700;
+      color: #4caf50;
+      text-align: right;
+    }
     .search-box {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
     select, input {
       background-color: #1e222d;
       border: 1px solid #363a45;
       color: #ffffff;
-      padding: 8px 12px;
+      padding: 8px 10px;
       border-radius: 6px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
-    input {
-      width: 150px;
+    input[type="text"] {
+      width: 135px;
       text-transform: uppercase;
     }
     button {
       background-color: #2962ff;
       color: #ffffff;
       border: none;
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: 6px;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       font-weight: 600;
       cursor: pointer;
       transition: background-color 0.2s;
@@ -87,15 +116,30 @@
       justify-content: space-between;
       align-items: center;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
     .section-title {
       font-size: 1.1rem;
       font-weight: 600;
       color: #ffffff;
     }
+    .sub-note {
+      font-size: 0.82rem;
+      color: #787b86;
+    }
 
-    /* 2개 ETF 비교 영역 */
+    /* 단일 종목 차트 + 기술적 시그널 게이지 2단 레이아웃 */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 16px;
+      margin-top: 12px;
+    }
+    @media (max-width: 850px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    /* 두 ETF 비교 */
     .compare-controls {
       display: flex;
       flex-wrap: wrap;
@@ -107,6 +151,94 @@
       grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
       gap: 12px;
       margin-top: 14px;
+    }
+
+    /* 포트폴리오 리밸런싱 & 계산기 테이블 */
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      text-align: right;
+    }
+    th, td {
+      padding: 10px 8px;
+      border-bottom: 1px solid #2a2e39;
+    }
+    th {
+      color: #9598a1;
+      font-weight: 600;
+      background-color: #252936;
+    }
+    th:first-child, td:first-child { text-align: left; }
+    td input {
+      width: 82px;
+      padding: 5px 6px;
+      text-align: right;
+      font-size: 0.86rem;
+      background-color: #131722;
+    }
+    .summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      background-color: #252936;
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 0.92rem;
+    }
+    .summary-item span {
+      color: #9598a1;
+      display: block;
+      font-size: 0.78rem;
+      margin-bottom: 2px;
+    }
+    .summary-item strong {
+      color: #ffffff;
+      font-size: 1.02rem;
+    }
+    .buy-tag { color: #089981; font-weight: 700; }
+    .sell-tag { color: #f23645; font-weight: 700; }
+    .hold-tag { color: #787b86; }
+
+    /* MDD & 물타기 계산기 2단 */
+    .calc-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 16px;
+    }
+    .calc-card {
+      background-color: #252936;
+      border-radius: 8px;
+      padding: 14px;
+    }
+    .calc-card h3 {
+      margin: 0 0 12px 0;
+      font-size: 0.98rem;
+      color: #ffffff;
+    }
+    .calc-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+    .calc-row input {
+      width: 130px;
+      padding: 6px 8px;
+      text-align: right;
+      background-color: #131722;
+    }
+    .calc-result {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid #363a45;
+      font-size: 0.9rem;
+      line-height: 1.6;
     }
 
     /* 관심종목 대시보드 그리드 */
@@ -131,6 +263,8 @@
       border: 1px solid #2a2e39;
       border-radius: 10px;
       overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
     .card-top {
       display: flex;
@@ -142,7 +276,7 @@
     }
     .card-symbol {
       font-weight: 700;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       color: #d1d4dc;
       cursor: pointer;
     }
@@ -155,6 +289,21 @@
       line-height: 1;
     }
     .remove-btn:hover { background: #363a45; color: #f23645; }
+    .card-memo {
+      padding: 8px 12px;
+      background-color: #181c27;
+      border-top: 1px solid #2a2e39;
+    }
+    .card-memo input {
+      width: 100%;
+      text-transform: none;
+      font-size: 0.83rem;
+      padding: 6px 8px;
+      background-color: #131722;
+      border: 1px solid #2a2e39;
+      color: #d1d4dc;
+    }
+    .card-memo input::placeholder { color: #5d606b; }
     .empty-msg {
       grid-column: 1 / -1;
       text-align: center;
@@ -167,30 +316,63 @@
 </head>
 <body>
   <div class="container">
+    <!-- 0. 최상단 거시경제 지표 바 (환율, 국채금리, VIX, 원유, 금) -->
+    <div class="macro-bar">
+      <div class="tradingview-widget-container">
+        <div class="tradingview-widget-container__widget"></div>
+        <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+        {
+          "symbols": [
+            { "proName": "FX_IDC:USDKRW", "title": "원/달러 환율" },
+            { "proName": "TVC:US10Y", "title": "미국 10년물 금리" },
+            { "proName": "CBOE:VIX", "title": "VIX 공포지수" },
+            { "proName": "TVC:USOIL", "title": "WTI 원유" },
+            { "proName": "TVC:GOLD", "title": "국제 금 시세" }
+          ],
+          "showSymbolLogo": true,
+          "isTransparent": false,
+          "displayMode": "adaptive",
+          "colorTheme": "dark",
+          "locale": "kr"
+        }
+        </script>
+      </div>
+    </div>
+
     <header>
-      <h1>실시간 ETF 대시보드</h1>
-      <div class="search-box">
-        <select id="exchangeSelect" title="거래소 선택">
-          <option value="AMEX">AMEX (대부분 ETF)</option>
-          <option value="NASDAQ">NASDAQ (QQQ 등)</option>
-          <option value="NYSE">NYSE</option>
-        </select>
-        <input type="text" id="tickerInput" placeholder="티커 입력 (예: TLT)" onkeypress="if(event.key==='Enter') searchTicker()">
-        <button onclick="searchTicker()">조회하기</button>
-        <button class="add-btn" onclick="addCurrentToWatchlist()">+ 대시보드에 추가</button>
+      <h1>실시간 ETF 종합 대시보드</h1>
+      <div class="controls-group">
+        <!-- 기준 환율 입력기 -->
+        <div class="fx-box" title="계산기에 적용할 원/달러 환율을 입력하세요">
+          <span>기준 환율: 1$ =</span>
+          <input type="number" id="fxRateInput" value="1420" step="1" onchange="updateFxRate()">
+          <span>원</span>
+        </div>
+
+        <div class="search-box">
+          <select id="exchangeSelect" title="거래소 선택">
+            <option value="AMEX">AMEX (대부분 ETF)</option>
+            <option value="NASDAQ">NASDAQ (QQQ 등)</option>
+            <option value="NYSE">NYSE</option>
+          </select>
+          <input type="text" id="tickerInput" placeholder="티커 (예: TLT)" onkeypress="if(event.key==='Enter') searchTicker()">
+          <button onclick="searchTicker()">조회하기</button>
+          <button class="add-btn" onclick="addCurrentToWatchlist()">+ 관심추가</button>
+        </div>
       </div>
     </header>
 
-    <!-- 1. 단일 종목 상세 시세(현재가·시가·고가·저가·종가) + 차트 -->
+    <!-- 1. 단일 종목 상세 시세 + 차트 + 기술적 분석 시그널 게이지 -->
     <div class="section-box">
       <div class="section-header">
         <span class="section-title" id="currentTitle">현재 조회 종목: AMEX:SSO</span>
-        <span style="font-size: 0.82rem; color: #787b86;">현재가(시장가), 시가, 고가, 저가, 전일 종가가 실시간으로 표시됩니다</span>
+        <span class="sub-note">현재가·시가·고가·저가·전일종가 및 기술적 매수/매도 시그널 요약</span>
       </div>
-      <!-- 상세 가격 정보 바 -->
-      <div id="mainQuoteInfo" style="margin-bottom: 12px;"></div>
-      <!-- 차트 -->
-      <div id="mainChartContainer" style="height: 340px;"></div>
+      <div id="mainQuoteInfo"></div>
+      <div class="main-grid">
+        <div id="mainChartContainer" style="height: 360px;"></div>
+        <div id="mainTechContainer" style="height: 360px;"></div>
+      </div>
     </div>
 
     <!-- 2. 두 ETF 비교 대시보드 -->
@@ -198,24 +380,93 @@
       <div class="section-header">
         <span class="section-title">두 ETF 비교 분석 (수익률 추이 및 가격 대조)</span>
         <div class="compare-controls">
-          <select id="compareSelectA" title="첫 번째 비교 종목"></select>
+          <select id="compareSelectA"></select>
           <span style="color: #787b86; font-weight: bold;">VS</span>
-          <select id="compareSelectB" title="두 번째 비교 종목"></select>
+          <select id="compareSelectB"></select>
           <button class="compare-btn" onclick="runComparison()">두 ETF 비교하기</button>
         </div>
       </div>
-      <!-- 두 종목 수익률 겹쳐보기 차트 -->
-      <div id="compareChartContainer" style="height: 340px;"></div>
-      <!-- 두 종목 현재가·시가·종가 나란히 비교 -->
+      <div id="compareChartContainer" style="height: 320px;"></div>
       <div class="compare-quotes">
         <div id="compareQuoteA"></div>
         <div id="compareQuoteB"></div>
       </div>
     </div>
 
-    <!-- 3. 내 관심종목 대시보드 -->
+    <!-- 3. 내 포트폴리오 비중 & 목표 리밸런싱 계산기 (달러 + 원화 병기) -->
+    <div class="section-box">
+      <div class="section-header">
+        <span class="section-title">내 포트폴리오 비중 & 리밸런싱 계산기 (달러 / 원화 병기)</span>
+        <span class="sub-note">보유 수량과 현재가($), 목표 비중(%)을 입력하면 매수·매도 필요 수량과 원화 금액을 자동 계산합니다</span>
+      </div>
+      <div class="summary-strip" id="portfolioSummary"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>종목</th>
+              <th>보유 수량(주)</th>
+              <th>현재가 ($)</th>
+              <th>현재가 (원화)</th>
+              <th>평가금액 ($ / 원화)</th>
+              <th>현재 비중</th>
+              <th>목표 비중(%)</th>
+              <th>리밸런싱 제안 ($ / 원화)</th>
+            </tr>
+          </thead>
+          <tbody id="portfolioTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 4. 고점 대비 하락폭(MDD) & 분할 매수(물타기) 계산기 (달러 + 원화 병기) -->
+    <div class="section-box">
+      <div class="section-header">
+        <span class="section-title">고점 대비 하락폭(MDD) & 분할 매수(물타기) 시뮬레이터</span>
+        <span class="sub-note">추가 매수 시 예상 평균단가를 달러($)와 원화(₩)로 동시에 확인합니다</span>
+      </div>
+      <div class="calc-grid">
+        <!-- MDD 계산기 -->
+        <div class="calc-card">
+          <h3>1) 전고점 대비 현재 하락률(MDD) 계산</h3>
+          <div class="calc-row">
+            <span>전고점 가격 ($):</span>
+            <input type="number" id="mddHigh" value="100" step="0.01" oninput="calcMDD()">
+          </div>
+          <div class="calc-row">
+            <span>현재 가격 ($):</span>
+            <input type="number" id="mddCurr" value="85" step="0.01" oninput="calcMDD()">
+          </div>
+          <div class="calc-result" id="mddResult"></div>
+        </div>
+
+        <!-- 물타기 계산기 -->
+        <div class="calc-card">
+          <h3>2) 추가 매수(물타기) 후 예상 평단가 계산</h3>
+          <div class="calc-row">
+            <span>내 보유 평단가 ($):</span>
+            <input type="number" id="avgPrice" value="90" step="0.01" oninput="calcAvgDown()">
+          </div>
+          <div class="calc-row">
+            <span>내 보유 수량 (주):</span>
+            <input type="number" id="avgQty" value="10" step="1" oninput="calcAvgDown()">
+          </div>
+          <div class="calc-row">
+            <span>추가 매수 현재가 ($):</span>
+            <input type="number" id="addPrice" value="80" step="0.01" oninput="calcAvgDown()">
+          </div>
+          <div class="calc-row">
+            <span>추가 투입 원화 (₩):</span>
+            <input type="number" id="addKrw" value="1000000" step="10000" oninput="calcAvgDown()">
+          </div>
+          <div class="calc-result" id="avgResult"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 내 관심종목 대시보드 & 종목별 메모장 -->
     <div class="dashboard-header">
-      <h2>내 관심종목 대시보드 (<span id="countBadge">0</span>)</h2>
+      <h2>내 관심종목 대시보드 & 투자 메모 (<span id="countBadge">0</span>)</h2>
       <button class="reset-btn" onclick="resetDefault()">기본 목록으로 초기화</button>
     </div>
     <div class="watchlist-grid" id="watchlistGrid"></div>
@@ -236,8 +487,35 @@
 
     let currentFullSymbol = "AMEX:SSO";
     let watchlist = JSON.parse(localStorage.getItem("myEtfWatchlist")) || [...DEFAULT_LIST];
+    let memos = JSON.parse(localStorage.getItem("myEtfMemos")) || {};
+    let portfolioData = JSON.parse(localStorage.getItem("myEtfPortfolio")) || {};
+    let fxRate = Number(localStorage.getItem("myEtfFxRate")) || 1420;
 
-    // 상세 시세(현재가, 시가, 고가, 저가, 전일종가) 위젯 생성 도우미
+    document.getElementById("fxRateInput").value = fxRate;
+
+    function formatUSD(num) {
+      return "$" + num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function formatKRW(usd) {
+      const krw = Math.round(usd * fxRate);
+      return krw.toLocaleString("ko-KR") + "원";
+    }
+    function formatDual(usd) {
+      return `${formatUSD(usd)} (${formatKRW(usd)})`;
+    }
+
+    function updateFxRate() {
+      const val = Number(document.getElementById("fxRateInput").value);
+      if (val > 0) {
+        fxRate = val;
+        localStorage.setItem("myEtfFxRate", fxRate);
+        renderPortfolioTable();
+        calcMDD();
+        calcAvgDown();
+      }
+    }
+
+    // 상세 시세(현재가, 시가, 고가, 저가, 전일종가) 위젯
     function mountSymbolInfo(containerId, fullSymbol) {
       const container = document.getElementById(containerId);
       container.innerHTML = "";
@@ -260,15 +538,43 @@
       container.appendChild(wrapper);
     }
 
-    // 1. 메인 단일 종목 상세 가격 + 차트 렌더링
+    // 기술적 분석 게이지 위젯
+    function mountTechnicalWidget(containerId, fullSymbol) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.className = "tradingview-widget-container";
+      wrapper.style.height = "100%";
+      wrapper.style.width = "100%";
+
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-technical-analysis.js";
+      script.async = true;
+      script.text = JSON.stringify({
+        "interval": "1D",
+        "width": "100%",
+        "isTransparent": false,
+        "height": "100%",
+        "symbol": fullSymbol,
+        "showIntervalTabs": true,
+        "displayMode": "single",
+        "locale": "kr",
+        "colorTheme": "dark"
+      });
+
+      wrapper.appendChild(script);
+      container.appendChild(wrapper);
+    }
+
+    // 1. 메인 단일 종목 상세 가격 + 차트 + 기술적 게이지 렌더링
     function renderMainChart(fullSymbol) {
       currentFullSymbol = fullSymbol;
       document.getElementById("currentTitle").textContent = `현재 조회 종목: ${fullSymbol}`;
 
-      // 상단 가격표(현재가, 시가, 고가, 저가, 종가) 렌더링
       mountSymbolInfo("mainQuoteInfo", fullSymbol);
+      mountTechnicalWidget("mainTechContainer", fullSymbol);
 
-      // 하단 차트 렌더링
       const container = document.getElementById("mainChartContainer");
       container.innerHTML = "";
       const widgetDiv = document.createElement("div");
@@ -307,7 +613,7 @@
       container.appendChild(widgetDiv);
     }
 
-    // 2. 비교 드롭다운 목록 동기화
+    // 2. 비교 드롭다운 동기화
     function updateCompareDropdowns() {
       const selA = document.getElementById("compareSelectA");
       const selB = document.getElementById("compareSelectB");
@@ -328,14 +634,11 @@
       selB.value = listForCompare.includes(prevB) ? prevB : (listForCompare[1] || listForCompare[0]);
     }
 
-    // 두 ETF 비교 실행
     function runComparison() {
       const symA = document.getElementById("compareSelectA").value;
       const symB = document.getElementById("compareSelectB").value;
-
       if (!symA || !symB) return;
 
-      // 수익률(%) 비교 차트
       const chartContainer = document.getElementById("compareChartContainer");
       chartContainer.innerHTML = "";
       const widgetDiv = document.createElement("div");
@@ -348,12 +651,8 @@
       script.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
       script.async = true;
       script.text = JSON.stringify({
-        "symbols": [
-          [`${symA} vs ${symB}`, `${symA}|12M`]
-        ],
-        "compareSymbols": [
-          { "symbol": symB, "position": "SameScale" }
-        ],
+        "symbols": [[`${symA} vs ${symB}`, `${symA}|12M`]],
+        "compareSymbols": [{ "symbol": symB, "position": "SameScale" }],
         "chartOnly": false,
         "width": "100%",
         "height": "100%",
@@ -378,115 +677,89 @@
       widgetDiv.appendChild(script);
       chartContainer.appendChild(widgetDiv);
 
-      // 두 종목의 상세 가격표(현재가, 시가, 고가, 저가, 종가) 나란히 배치
       mountSymbolInfo("compareQuoteA", symA);
       mountSymbolInfo("compareQuoteB", symB);
     }
 
-    // 3. 관심종목 대시보드 카드 렌더링
-    function renderWatchlist() {
-      const grid = document.getElementById("watchlistGrid");
-      document.getElementById("countBadge").textContent = watchlist.length;
-      grid.innerHTML = "";
+    // 3. 포트폴리오 비중 & 리밸런싱 계산기 렌더링
+    function renderPortfolioTable() {
+      const tbody = document.getElementById("portfolioTableBody");
+      const summaryDiv = document.getElementById("portfolioSummary");
+      tbody.innerHTML = "";
 
-      if (watchlist.length === 0) {
-        grid.innerHTML = `<div class="empty-msg">등록된 관심종목이 없습니다. 상단에서 ETF 티커를 검색해 추가해 보세요.</div>`;
-        return;
-      }
+      let totalUSD = 0;
+      let totalTargetPct = 0;
 
-      watchlist.forEach((fullSymbol) => {
-        const card = document.createElement("div");
-        card.className = "card";
-
-        const topBar = document.createElement("div");
-        topBar.className = "card-top";
-        topBar.innerHTML = `
-          <span class="card-symbol" title="클릭하면 위 큰 차트에서 자세히 봅니다" onclick="renderMainChart('${fullSymbol}')">${fullSymbol} ↗</span>
-          <button class="remove-btn" title="대시보드에서 제외" onclick="removeSymbol('${fullSymbol}')">×</button>
-        `;
-
-        const widgetWrapper = document.createElement("div");
-        widgetWrapper.style.height = "180px";
-
-        const script = document.createElement("script");
-        script.type = "text/javascript";
-        script.src = "https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";
-        script.async = true;
-        script.text = JSON.stringify({
-          "symbol": fullSymbol,
-          "width": "100%",
-          "height": "100%",
-          "locale": "kr",
-          "dateRange": "3M",
-          "colorTheme": "dark",
-          "isTransparent": true,
-          "autosize": true,
-          "largeChartUrl": ""
-        });
-
-        widgetWrapper.appendChild(script);
-        card.appendChild(topBar);
-        card.appendChild(widgetWrapper);
-        grid.appendChild(card);
+      const rows = watchlist.map(sym => {
+        const item = portfolioData[sym] || { qty: 0, price: 0, target: 0 };
+        const valUSD = item.qty * item.price;
+        totalUSD += valUSD;
+        totalTargetPct += Number(item.target || 0);
+        return { sym, ...item, valUSD };
       });
+
+      rows.forEach(row => {
+        const currPct = totalUSD > 0 ? (row.valUSD / totalUSD) * 100 : 0;
+        const targetValUSD = totalUSD * ((row.target || 0) / 100);
+        const diffUSD = targetValUSD - row.valUSD;
+        const diffShares = row.price > 0 ? diffUSD / row.price : 0;
+
+        let actionHtml = `<span class="hold-tag">유지 (0주)</span>`;
+        if (totalUSD > 0 && row.price > 0 && Math.abs(diffUSD) >= 1) {
+          if (diffUSD > 0) {
+            actionHtml = `<span class="buy-tag">+${diffShares.toFixed(2)}주 매수<br><small>+${formatDual(diffUSD)}</small></span>`;
+          } else {
+            actionHtml = `<span class="sell-tag">${diffShares.toFixed(2)}주 매도<br><small>${formatUSD(diffUSD)} (${Math.round(diffUSD * fxRate).toLocaleString()}원)</small></span>`;
+          }
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><strong>${row.sym}</strong></td>
+          <td><input type="number" value="${row.qty}" min="0" step="0.01" onchange="updatePortField('${row.sym}', 'qty', this.value)"></td>
+          <td><input type="number" value="${row.price}" min="0" step="0.01" onchange="updatePortField('${row.sym}', 'price', this.value)"></td>
+          <td>${row.price > 0 ? formatKRW(row.price) : "-"}</td>
+          <td>${formatUSD(row.valUSD)}<br><small style="color:#9598a1;">${formatKRW(row.valUSD)}</small></td>
+          <td>${currPct.toFixed(1)}%</td>
+          <td><input type="number" value="${row.target}" min="0" max="100" step="1" onchange="updatePortField('${row.sym}', 'target', this.value)"></td>
+          <td>${actionHtml}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      const targetStatusColor = totalTargetPct === 100 ? "#089981" : "#f23645";
+      summaryDiv.innerHTML = `
+        <div class="summary-item">
+          <span>총 평가자산 (달러)</span>
+          <strong>${formatUSD(totalUSD)}</strong>
+        </div>
+        <div class="summary-item">
+          <span>총 평가자산 (원화 환산)</span>
+          <strong style="color:#4caf50;">${formatKRW(totalUSD)}</strong>
+        </div>
+        <div class="summary-item">
+          <span>목표 비중 합계</span>
+          <strong style="color:${targetStatusColor};">${totalTargetPct}% ${totalTargetPct !== 100 ? "(100%로 맞춰주세요)" : "(완료)"}</strong>
+        </div>
+      `;
     }
 
-    function searchTicker() {
-      const rawInput = document.getElementById("tickerInput").value.trim().toUpperCase();
-      if (!rawInput) {
-        alert("검색할 ETF 티커를 입력해 주세요. (예: SPY, QQQ, TLT)");
+    function updatePortField(sym, field, value) {
+      if (!portfolioData[sym]) portfolioData[sym] = { qty: 0, price: 0, target: 0 };
+      portfolioData[sym][field] = Number(value) || 0;
+      localStorage.setItem("myEtfPortfolio", JSON.stringify(portfolioData));
+      renderPortfolioTable();
+    }
+
+    // 4-1. MDD 계산기
+    function calcMDD() {
+      const high = Number(document.getElementById("mddHigh").value);
+      const curr = Number(document.getElementById("mddCurr").value);
+      const res = document.getElementById("mddResult");
+
+      if (high <= 0 || curr <= 0) {
+        res.innerHTML = "전고점과 현재가를 0보다 크게 입력해 주세요.";
         return;
       }
-
-      let exchange = document.getElementById("exchangeSelect").value;
-      if (exchange === "AMEX" && NASDAQ_KNOWN.includes(rawInput)) {
-        exchange = "NASDAQ";
-        document.getElementById("exchangeSelect").value = "NASDAQ";
-      }
-
-      const fullSymbol = rawInput.includes(":") ? rawInput : `${exchange}:${rawInput}`;
-      renderMainChart(fullSymbol);
-    }
-
-    function addCurrentToWatchlist() {
-      const rawInput = document.getElementById("tickerInput").value.trim().toUpperCase();
-      if (rawInput) {
-        searchTicker();
-      }
-
-      if (watchlist.includes(currentFullSymbol)) {
-        alert(`${currentFullSymbol} 종목은 이미 대시보드에 있습니다.`);
-        return;
-      }
-
-      watchlist.unshift(currentFullSymbol);
-      saveAndRefresh();
-      document.getElementById("tickerInput").value = "";
-    }
-
-    function removeSymbol(fullSymbol) {
-      watchlist = watchlist.filter(item => item !== fullSymbol);
-      saveAndRefresh();
-    }
-
-    function resetDefault() {
-      if (confirm("관심종목 목록을 처음 기본값으로 되돌릴까요?")) {
-        watchlist = [...DEFAULT_LIST];
-        saveAndRefresh();
-      }
-    }
-
-    function saveAndRefresh() {
-      localStorage.setItem("myEtfWatchlist", JSON.stringify(watchlist));
-      renderWatchlist();
-      updateCompareDropdowns();
-    }
-
-    // 초기 실행
-    renderMainChart(currentFullSymbol);
-    renderWatchlist();
-    updateCompareDropdowns();
-    runComparison();
-  </script>
-</body>
-</html>
+      const dropPct = ((curr - high) / high) * 100;
+      const recoverPct = ((high - curr) / curr) * 100;
