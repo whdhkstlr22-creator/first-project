@@ -14,7 +14,7 @@
       padding: 20px;
     }
     .container {
-      max-width: 1100px;
+      max-width: 1140px;
       margin: 0 auto;
     }
     header {
@@ -43,7 +43,7 @@
       color: #ffffff;
       padding: 8px 12px;
       border-radius: 6px;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
     input {
       width: 150px;
@@ -63,6 +63,8 @@
     button:hover { background-color: #1e53e5; }
     button.add-btn { background-color: #089981; }
     button.add-btn:hover { background-color: #067a67; }
+    button.compare-btn { background-color: #9c27b0; }
+    button.compare-btn:hover { background-color: #7b1fa2; }
     button.reset-btn {
       background-color: #2a2e39;
       color: #9598a1;
@@ -71,24 +73,40 @@
     }
     button.reset-btn:hover { background-color: #363a45; color: #ffffff; }
 
-    /* 검색 종목 미리보기 영역 */
-    .preview-section {
+    /* 공통 섹션 박스 */
+    .section-box {
       background-color: #1e222d;
       border: 1px solid #2a2e39;
       border-radius: 10px;
       padding: 16px;
-      margin-bottom: 28px;
+      margin-bottom: 24px;
     }
-    .preview-header {
+    .section-header {
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
+      gap: 10px;
       margin-bottom: 12px;
     }
-    .preview-title {
+    .section-title {
       font-size: 1.1rem;
       font-weight: 600;
       color: #ffffff;
+    }
+
+    /* 2개 ETF 비교 영역 */
+    .compare-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .compare-quotes {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
     }
 
     /* 관심종목 대시보드 그리드 */
@@ -105,7 +123,7 @@
     }
     .watchlist-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
       gap: 16px;
     }
     .card {
@@ -113,7 +131,6 @@
       border: 1px solid #2a2e39;
       border-radius: 10px;
       overflow: hidden;
-      position: relative;
     }
     .card-top {
       display: flex;
@@ -164,16 +181,39 @@
       </div>
     </header>
 
-    <!-- 선택한 종목 상세 차트 -->
-    <div class="preview-section">
-      <div class="preview-header">
-        <span class="preview-title" id="currentTitle">현재 조회 종목: AMEX:SSO</span>
-        <span style="font-size: 0.85rem; color: #787b86;">* 나스닥 종목(QQQ 등)이 안 나오면 거래소를 NASDAQ으로 변경 후 조회하세요</span>
+    <!-- 1. 단일 종목 상세 시세(현재가·시가·고가·저가·종가) + 차트 -->
+    <div class="section-box">
+      <div class="section-header">
+        <span class="section-title" id="currentTitle">현재 조회 종목: AMEX:SSO</span>
+        <span style="font-size: 0.82rem; color: #787b86;">현재가(시장가), 시가, 고가, 저가, 전일 종가가 실시간으로 표시됩니다</span>
       </div>
-      <div id="mainChartContainer" style="height: 360px;"></div>
+      <!-- 상세 가격 정보 바 -->
+      <div id="mainQuoteInfo" style="margin-bottom: 12px;"></div>
+      <!-- 차트 -->
+      <div id="mainChartContainer" style="height: 340px;"></div>
     </div>
 
-    <!-- 내 관심종목 대시보드 -->
+    <!-- 2. 두 ETF 비교 대시보드 -->
+    <div class="section-box">
+      <div class="section-header">
+        <span class="section-title">두 ETF 비교 분석 (수익률 추이 및 가격 대조)</span>
+        <div class="compare-controls">
+          <select id="compareSelectA" title="첫 번째 비교 종목"></select>
+          <span style="color: #787b86; font-weight: bold;">VS</span>
+          <select id="compareSelectB" title="두 번째 비교 종목"></select>
+          <button class="compare-btn" onclick="runComparison()">두 ETF 비교하기</button>
+        </div>
+      </div>
+      <!-- 두 종목 수익률 겹쳐보기 차트 -->
+      <div id="compareChartContainer" style="height: 340px;"></div>
+      <!-- 두 종목 현재가·시가·종가 나란히 비교 -->
+      <div class="compare-quotes">
+        <div id="compareQuoteA"></div>
+        <div id="compareQuoteB"></div>
+      </div>
+    </div>
+
+    <!-- 3. 내 관심종목 대시보드 -->
     <div class="dashboard-header">
       <h2>내 관심종목 대시보드 (<span id="countBadge">0</span>)</h2>
       <button class="reset-btn" onclick="resetDefault()">기본 목록으로 초기화</button>
@@ -182,7 +222,6 @@
   </div>
 
   <script>
-    // 기본 관심종목 목록
     const DEFAULT_LIST = [
       "AMEX:SSO",
       "AMEX:XLE",
@@ -193,19 +232,45 @@
       "AMEX:SCHD"
     ];
 
-    // 나스닥 상장 주요 ETF/주식 자동 보정 목록
     const NASDAQ_KNOWN = ["QQQ", "QQQM", "TQQQ", "SQQQ", "TLT", "IEF", "SHY", "SOXX", "SMH", "NVDA", "AAPL", "MSFT", "TSLA", "AMZN", "GOOGL", "META"];
 
     let currentFullSymbol = "AMEX:SSO";
     let watchlist = JSON.parse(localStorage.getItem("myEtfWatchlist")) || [...DEFAULT_LIST];
 
-    // 메인 상세 차트 렌더링
+    // 상세 시세(현재가, 시가, 고가, 저가, 전일종가) 위젯 생성 도우미
+    function mountSymbolInfo(containerId, fullSymbol) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      const wrapper = document.createElement("div");
+      wrapper.className = "tradingview-widget-container";
+
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-info.js";
+      script.async = true;
+      script.text = JSON.stringify({
+        "symbol": fullSymbol,
+        "width": "100%",
+        "locale": "kr",
+        "colorTheme": "dark",
+        "isTransparent": false
+      });
+
+      wrapper.appendChild(script);
+      container.appendChild(wrapper);
+    }
+
+    // 1. 메인 단일 종목 상세 가격 + 차트 렌더링
     function renderMainChart(fullSymbol) {
       currentFullSymbol = fullSymbol;
       document.getElementById("currentTitle").textContent = `현재 조회 종목: ${fullSymbol}`;
+
+      // 상단 가격표(현재가, 시가, 고가, 저가, 종가) 렌더링
+      mountSymbolInfo("mainQuoteInfo", fullSymbol);
+
+      // 하단 차트 렌더링
       const container = document.getElementById("mainChartContainer");
       container.innerHTML = "";
-
       const widgetDiv = document.createElement("div");
       widgetDiv.className = "tradingview-widget-container";
       widgetDiv.style.height = "100%";
@@ -217,6 +282,78 @@
       script.async = true;
       script.text = JSON.stringify({
         "symbols": [[fullSymbol, `${fullSymbol}|12M`]],
+        "chartOnly": true,
+        "width": "100%",
+        "height": "100%",
+        "locale": "kr",
+        "colorTheme": "dark",
+        "autosize": true,
+        "showVolume": true,
+        "showMA": false,
+        "hideDateRanges": false,
+        "hideMarketStatus": false,
+        "hideSymbolLogo": false,
+        "scalePosition": "right",
+        "scaleMode": "Normal",
+        "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
+        "fontSize": "11",
+        "noTimeScale": false,
+        "valuesTracking": "1",
+        "changeMode": "price-and-percent",
+        "chartType": "area"
+      });
+
+      widgetDiv.appendChild(script);
+      container.appendChild(widgetDiv);
+    }
+
+    // 2. 비교 드롭다운 목록 동기화
+    function updateCompareDropdowns() {
+      const selA = document.getElementById("compareSelectA");
+      const selB = document.getElementById("compareSelectB");
+      const prevA = selA.value;
+      const prevB = selB.value;
+
+      const listForCompare = watchlist.length >= 2 ? watchlist : DEFAULT_LIST;
+
+      selA.innerHTML = "";
+      selB.innerHTML = "";
+
+      listForCompare.forEach(sym => {
+        selA.add(new Option(sym, sym));
+        selB.add(new Option(sym, sym));
+      });
+
+      selA.value = listForCompare.includes(prevA) ? prevA : listForCompare[0];
+      selB.value = listForCompare.includes(prevB) ? prevB : (listForCompare[1] || listForCompare[0]);
+    }
+
+    // 두 ETF 비교 실행
+    function runComparison() {
+      const symA = document.getElementById("compareSelectA").value;
+      const symB = document.getElementById("compareSelectB").value;
+
+      if (!symA || !symB) return;
+
+      // 수익률(%) 비교 차트
+      const chartContainer = document.getElementById("compareChartContainer");
+      chartContainer.innerHTML = "";
+      const widgetDiv = document.createElement("div");
+      widgetDiv.className = "tradingview-widget-container";
+      widgetDiv.style.height = "100%";
+      widgetDiv.style.width = "100%";
+
+      const script = document.createElement("script");
+      script.type = "text/javascript";
+      script.src = "https://s3.tradingview.com/external-embedding/embed-widget-symbol-overview.js";
+      script.async = true;
+      script.text = JSON.stringify({
+        "symbols": [
+          [`${symA} vs ${symB}`, `${symA}|12M`]
+        ],
+        "compareSymbols": [
+          { "symbol": symB, "position": "SameScale" }
+        ],
         "chartOnly": false,
         "width": "100%",
         "height": "100%",
@@ -229,20 +366,24 @@
         "hideMarketStatus": false,
         "hideSymbolLogo": false,
         "scalePosition": "right",
-        "scaleMode": "Normal",
+        "scaleMode": "Percentage",
         "fontFamily": "-apple-system, BlinkMacSystemFont, sans-serif",
-        "fontSize": "10",
+        "fontSize": "11",
         "noTimeScale": false,
         "valuesTracking": "1",
         "changeMode": "price-and-percent",
-        "chartType": "area"
+        "chartType": "line"
       });
 
       widgetDiv.appendChild(script);
-      container.appendChild(widgetDiv);
+      chartContainer.appendChild(widgetDiv);
+
+      // 두 종목의 상세 가격표(현재가, 시가, 고가, 저가, 종가) 나란히 배치
+      mountSymbolInfo("compareQuoteA", symA);
+      mountSymbolInfo("compareQuoteB", symB);
     }
 
-    // 관심종목 대시보드 카드 렌더링
+    // 3. 관심종목 대시보드 카드 렌더링
     function renderWatchlist() {
       const grid = document.getElementById("watchlistGrid");
       document.getElementById("countBadge").textContent = watchlist.length;
@@ -290,7 +431,6 @@
       });
     }
 
-    // 티커 검색 실행
     function searchTicker() {
       const rawInput = document.getElementById("tickerInput").value.trim().toUpperCase();
       if (!rawInput) {
@@ -299,7 +439,6 @@
       }
 
       let exchange = document.getElementById("exchangeSelect").value;
-      // 사용자가 AMEX로 둔 채 QQQ, TLT 등을 검색하면 자동으로 NASDAQ으로 맞춰줌
       if (exchange === "AMEX" && NASDAQ_KNOWN.includes(rawInput)) {
         exchange = "NASDAQ";
         document.getElementById("exchangeSelect").value = "NASDAQ";
@@ -309,9 +448,7 @@
       renderMainChart(fullSymbol);
     }
 
-    // 현재 조회 중인 종목을 대시보드에 추가
     function addCurrentToWatchlist() {
-      // 입력창에 새로 적은 값이 있다면 먼저 조회 반영
       const rawInput = document.getElementById("tickerInput").value.trim().toUpperCase();
       if (rawInput) {
         searchTicker();
@@ -327,13 +464,11 @@
       document.getElementById("tickerInput").value = "";
     }
 
-    // 대시보드에서 종목 제거
     function removeSymbol(fullSymbol) {
       watchlist = watchlist.filter(item => item !== fullSymbol);
       saveAndRefresh();
     }
 
-    // 기본 목록 초기화
     function resetDefault() {
       if (confirm("관심종목 목록을 처음 기본값으로 되돌릴까요?")) {
         watchlist = [...DEFAULT_LIST];
@@ -344,11 +479,14 @@
     function saveAndRefresh() {
       localStorage.setItem("myEtfWatchlist", JSON.stringify(watchlist));
       renderWatchlist();
+      updateCompareDropdowns();
     }
 
     // 초기 실행
     renderMainChart(currentFullSymbol);
     renderWatchlist();
+    updateCompareDropdowns();
+    runComparison();
   </script>
 </body>
 </html>
