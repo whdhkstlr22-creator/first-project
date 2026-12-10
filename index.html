@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>나의 실시간 ETF 대시보드</title>
+  <style>
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #131722;
+      color: #d1d4dc;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      font-size: 1.4rem;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+    .widget-container {
+      max-width: 900px;
+      margin: 0 auto 24px auto;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <h1>실시간 ETF 모니터링</h1>
+
+  <!-- 상단 티커 테이프 -->
+  <div class="widget-container">
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-ticker-tape.js" async>
+      {
+        "symbols": [
+          { "proName": "AMEX:SPY", "title": "SPY (S&P 500)" },
+          { "proName": "NASDAQ:QQQ", "title": "QQQ (나스닥 100)" },
+          { "proName": "AMEX:SCHD", "title": "SCHD (배당성장)" },
+          { "proName": "AMEX:SSO", "title": "SSO (S&P 2배)" },
+          { "proName": "AMEX:XLE", "title": "XLE (에너지)" },
+          { "proName": "AMEX:GLDM", "title": "GLDM (금)" }
+        ],
+        "showSymbolLogo": true,
+        "isTransparent": false,
+        "displayMode": "adaptive",
+        "colorTheme": "dark",
+        "locale": "kr"
+      }
+      </script>
+    </div>
+  </div>
+
+  <!-- 하단 상세 시세표 -->
+  <div class="widget-container">
+    <div class="tradingview-widget-container">
+      <div class="tradingview-widget-container__widget"></div>
+      <script type="text/javascript" src="https://s3.tradingview.com/external-embedding/embed-widget-market-overview.js" async>
+      {
+        "colorTheme": "dark",
+        "dateRange": "12M",
+        "showChart": true,
+        "locale": "kr",
+        "width": "100%",
+        "height": "550",
+        "largeChartUrl": "",
+        "isTransparent": false,
+        "showSymbolLogo": true,
+        "tabs": [
+          {
+            "title": "관심 ETF",
+            "symbols": [
+              { "s": "AMEX:SSO", "d": "SSO (S&P 500 2X)" },
+              { "s": "AMEX:XLE", "d": "XLE (에너지 섹터)" },
+              { "s": "AMEX:GLDM", "d": "GLDM (금 현물)" },
+              { "s": "AMEX:SGOV", "d": "SGOV (초단기 국채)" },
+              { "s": "AMEX:SPY", "d": "SPY (S&P 500)" },
+              { "s": "NASDAQ:QQQ", "d": "QQQ (나스닥 100)" },
+              { "s": "AMEX:SCHD", "d": "SCHD (배당성장)" }
+            ]
+          }
+        ]
+      }
+      </script>
+    </div>
+  </div>
+</body>
+</html>
